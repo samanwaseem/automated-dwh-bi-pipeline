@@ -7,6 +7,7 @@ End-to-end automated data warehousing and BI pipeline for pharmaceutical supply 
 
 ## Video Demo
 Phase 1, Milestone 1: https://drive.google.com/drive/folders/1UyIjCLCTfldWQToPTt-oCqf0j8ERv4tm
+Phase 1, Milestone 2: https://drive.google.com/file/d/15GkT3X-CD_dofkvNk8xcQP28E_22H_3z/view?usp=sharing
 
 ## How To Run
 
