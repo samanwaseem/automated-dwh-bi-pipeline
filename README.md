@@ -6,7 +6,7 @@ End-to-end automated data warehousing and BI pipeline for pharmaceutical supply 
 - Zara Asim 29262
 
 ## Video Demo
-https://drive.google.com/drive/folders/1UyIjCLCTfldWQToPTt-oCqf0j8ERv4tm
+Phase 1, Milestone 1: https://drive.google.com/drive/folders/1UyIjCLCTfldWQToPTt-oCqf0j8ERv4tm
 
 ## How To Run
 
