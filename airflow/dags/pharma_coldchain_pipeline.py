@@ -14,6 +14,7 @@ Tasks (each one is a separate script, so a failed step can be retried on its own
   4. build_coldchain    staging -> DuckDB star schema (DimTime, DimDevice, DimStorageZone SCD2,
                         DimTelemetryProfile junk, FactIoTTelemetry, FactHourlyThermalExposure)
   5. export_bi          DuckDB -> bi_exports CSVs (Power BI) + Postgres star schema (Superset)
+  6. observability      capture load_metrics, storage sizes, query benchmarks -> DuckDB + Postgres (Dashboard 3)
 """
 
 import os
@@ -82,5 +83,6 @@ with DAG(
     validate_staging = task("validate_staging", "python -I validate_coldchain_staging.py --batch-id " + BATCH)
     build_coldchain = task("build_coldchain", "python -I build_coldchain_mart.py")
     export_bi = task("export_bi", "python -I export_coldchain.py")
+    observability = task("observability", "python -I coldchain_observability.py")
 
-    generate_batches >> load_staging >> validate_staging >> build_coldchain >> export_bi
+    generate_batches >> load_staging >> validate_staging >> build_coldchain >> export_bi >> observability
