@@ -15,6 +15,9 @@ Tasks (each one is a separate script, so a failed step can be retried on its own
   4. build_star         staging -> DuckDB star schema (5 new dims, 3 facts) with reconciliation checks
   5. build_metrics      pre-aggregated summary tables (stock status, expiry risk, FEFO)
   6. export_bi          DuckDB -> bi_exports CSVs (Power BI) + Postgres star schema (Superset, partitioned by month)
+  7. create_index       DuckDB indexes on the join / filter columns of the dashboard queries
+  8. run_query_layer    runs scripts/inventory_queries/q*.sql 3x each, logs ms / rows / errors to
+                        query_metrics_inventory (Postgres) + bi_exports/QueryMetricsInventory.csv
 """
 
 import os
@@ -85,5 +88,9 @@ with DAG(
     build_star = task("build_star", "python -I build_inventory_mart.py")
     build_metrics = task("build_metrics", "python -I build_inventory_metrics.py")
     export_bi = task("export_bi", "python -I export_inventory.py")
+    create_index = task("create_index", "python -I create_inventory_index.py")
+    run_query_layer = task("run_query_layer", "python -I time_inventory_queries.py --batch " + BATCH)
+    export_pipeline_metrics = task("export_pipeline_metrics", "python -I export_pipeline_metrics.py --batch " + BATCH)
 
-    generate_batches >> load_staging >> validate_staging >> build_star >> build_metrics >> export_bi
+    (generate_batches >> load_staging >> validate_staging >> build_star >> build_metrics >> export_bi
+     >> create_index >> run_query_layer >> export_pipeline_metrics)
