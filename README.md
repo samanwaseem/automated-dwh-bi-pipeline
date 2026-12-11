@@ -3,9 +3,8 @@
 > Milestone 4 of the Automated DWH & BI Pipeline for Pharmaceutical Supply Chain Intelligence
 
 ## Group Members
-- Zara Asim 29262
 - Saman Waseem 29258
-
+- Zara Asim 29262
 
 ## Video Demo
 - Phase 3, Milestone 4: *(link here)*
@@ -39,7 +38,7 @@ automated-dwh-bi-pipeline/
     ├── 04_warehouse_data.csv           (Phase 2)
     ├── 05_pharmacy_sales_data.csv      (Phase 1)
     ├── 06_hospital_demand_data.csv     (Phase 1)
-    └── 07_iot_streaming_data.csv       (Phase 3)
+    └── 07_iot_streaming_data.csv       (Phase 3 — 293,425 rows, 30 columns)
 ```
 
 ### Step 3: Install Python Dependencies
@@ -141,7 +140,7 @@ python scripts/export_coldchain.py --csv-only
    * **`initial`** — baseline load (first run)
    * **`refresh1`** — January 2026 incremental batch
    * **`refresh2`** — February 2026 incremental batch
-5. Click **Trigger** and wait for all 5 tasks to turn **dark green** in the Grid view.
+5. Click **Trigger** and wait for all 6 tasks to turn **dark green** in the Grid view.
 6. Repeat for `refresh1` and `refresh2`.
 
 ### Step 13: Verify the Output
@@ -196,13 +195,28 @@ docker compose down -v
 | `build_coldchain_mart.py` | Transforms staging into DuckDB star schema (4 dims + 2 facts) in a single transaction |
 | `export_coldchain.py` | Exports DuckDB tables to CSV (`bi_exports/`) and optionally to Postgres |
 | `generate_coldchain_batches.py` | Generates refresh1 and refresh2 CSV batches using fixed random seeds |
-| `pharma_coldchain_pipeline.py` | Airflow 3.x DAG with 5 tasks and parameterized batch selection |
+| `coldchain_observability.py` | Captures load metrics, storage metrics, and query benchmarks into DuckDB |
+| `q4_excursion_rate_by_zone.sql` | Benchmark query: excursion rate by zone × warehouse (~15 ms) |
+| `q5_hourly_thermal_trend.sql` | Benchmark query: hourly temperature/humidity trend (~130 ms) |
+| `q6_device_health.sql` | Benchmark query: device health summary by type (~16 ms) |
+| `setup_coldchain_dashboards.py` | Superset dashboard setup utility (optional, one-time) |
+| `pharma_coldchain_pipeline.py` | Airflow 3.x DAG with 6 tasks and parameterized batch selection |
 
 ## Airflow Pipeline Flow
 
 ```
-generate_batches → load_staging → validate_staging → build_coldchain → export_bi
+generate_batches → load_staging → validate_staging → build_coldchain → export_bi → observability
 ```
+
+## Observability
+
+The pipeline captures 3 categories of operational metrics into DuckDB:
+
+| Table | Metrics |
+|-------|---------|
+| ColdChainLoadMetrics | Batch ID, rows loaded, duration, timestamps |
+| ColdChainStorageMetrics | Table sizes, row counts (Postgres + DuckDB) |
+| ColdChainQueryMetrics | Query runtimes (median/avg/min/max), row counts |
 
 ## Star Schema Design
 
