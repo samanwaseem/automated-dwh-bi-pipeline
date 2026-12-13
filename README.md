@@ -1,21 +1,20 @@
-# Phase 3: End-to-End Traceability & Cold Chain Performance Data Mart
-
-> Milestone 4 of the Automated DWH & BI Pipeline for Pharmaceutical Supply Chain Intelligence
+# Phase 4: Enterprise Fact Constellation & 360° Inventory Intelligence
+Bonus Phase of the Automated DWH & BI Pipeline for Pharmaceutical Supply Chain Intelligence
 
 ## Group Members
 - Saman Waseem 29258
 - Zara Asim 29262
 
 ## Video Demo
-- Phase 3, Milestone 4: *(link here)*
+- Phase 4: *(link here)*
 
 ## How To Run
 
 ### Prerequisites
-* **Docker Desktop** installed and running (minimum 4 GB RAM and 5 GB free disk space).
-* **Python 3.10+** with `psycopg2-binary`, `duckdb`, and `pandas` installed.
-* **Phase 1 and Phase 2 already built** — the cold chain mart depends on conformed dimensions `DimDate` and `DimWarehouse` created by earlier phases.
-* Clone or extract this repository into a **local folder** (avoid OneDrive, Google Drive, or iCloud folders to prevent Docker file-locking issues).
+- **Docker Desktop** installed and running (minimum 4 GB RAM and 5 GB free disk space).
+- **Python 3.10+** with `psycopg2-binary`, `duckdb`, and `pandas` installed.
+- **Phase 1, Phase 2, and Phase 3 marts available** — the enterprise fact constellation unifies sales/demand, inventory/expiry/replenishment, and cold-chain traceability across shared conformed dimensions.
+- Clone or extract this repository into a **local folder** (avoid OneDrive, Google Drive, or iCloud folders to prevent Docker file-locking issues).
 
 ---
 
@@ -23,22 +22,22 @@
 ```bash
 git clone https://github.com/samanwaseem/automated-dwh-bi-pipeline
 cd automated-dwh-bi-pipeline
-git checkout Phase-3
+git checkout Phase-4
 ```
 
-### Step 2: Add the Raw CSV Files
-Place all 7 CSV files in the `data/` folder. Phase 3 requires file 07, but files 01–06 are needed for Phase 1 and Phase 2 builds (prerequisites).
+### Step 2: Add All 7 Raw CSV Files
+Place all 7 domain CSV files in the `data/` folder so the constellation can unify demand, inventory/replenishment, and cold-chain telemetry.
 
 ```text
 automated-dwh-bi-pipeline/
 └── data/
-    ├── 01_master_data.csv              (Phase 1)
-    ├── 02_manufacturing_data.csv       (Phase 2)
-    ├── 03_manufacturer_delivery_data.csv (Phase 2)
-    ├── 04_warehouse_data.csv           (Phase 2)
-    ├── 05_pharmacy_sales_data.csv      (Phase 1)
-    ├── 06_hospital_demand_data.csv     (Phase 1)
-    └── 07_iot_streaming_data.csv       (Phase 3 — 293,425 rows, 30 columns)
+    ├── 01_master_data.csv
+    ├── 02_manufacturing_data.csv
+    ├── 03_manufacturer_delivery_data.csv
+    ├── 04_warehouse_data.csv
+    ├── 05_pharmacy_sales_data.csv
+    ├── 06_hospital_demand_data.csv
+    └── 07_iot_streaming_data.csv
 ```
 
 ### Step 3: Install Python Dependencies
@@ -80,8 +79,8 @@ docker ps
 docker exec -it --user airflow airflow-airflow-worker-1 python -m pip install psycopg2-binary duckdb pandas
 ```
 
-### Step 7: Build Phase 1 and Phase 2 First (Enterprise DWH)
-Phase 3 shares conformed dimensions with earlier phases. Build them in order:
+### Step 7: Build Upstream Marts First (Phases 1–3)
+Ensure the individual domain marts and conformed dimensions are populated in `scripts/warehouse.duckdb`:
 
 ```bash
 # Phase 1: Sales & Demand Intelligence
@@ -91,90 +90,53 @@ python scripts/build_star_schema.py
 # Phase 2: Inventory, Expiry & Replenishment
 python scripts/load_staging.py --set inventory
 python scripts/build_inventory_mart.py
-```
 
-After this, `scripts/warehouse.duckdb` will contain `DimDate` and `DimWarehouse` (shared across all phases).
-
-### Step 8: Run Phase 3 — Initial (Baseline) Load
-```bash
+# Phase 3: End-to-End Traceability & Cold Chain
 python scripts/load_coldchain_staging.py
 python scripts/validate_coldchain_staging.py
 python scripts/build_coldchain_mart.py
-python scripts/export_coldchain.py --csv-only
 ```
 
-### Step 9: Generate Refresh Batches
+### Step 8: Run Phase 4 — Initial Enterprise Constellation Load
 ```bash
-python scripts/generate_coldchain_batches.py
-```
-This creates two folders with new IoT data:
-```text
-data/
-├── refresh1/
-│   └── 07_iot_streaming_data.csv    (8,622 rows — Jan 2026)
-└── refresh2/
-    └── 07_iot_streaming_data.csv    (8,650 rows — Feb 2026)
+python phase4/enterprise_constellation.py --mode replace --batch-id initial
 ```
 
-### Step 10: Run Refresh 1 (January 2026)
+### Step 9: Run 24/7 Simulation & Refresh Batches (`refresh1`, `refresh2`)
+Generate or stream multi-domain operational updates across the pipeline and run incremental constellation refreshes:
+
 ```bash
-python scripts/load_coldchain_staging.py --mode append --batch-id refresh1 --data-dir data/refresh1
-python scripts/validate_coldchain_staging.py --batch-id refresh1
-python scripts/build_coldchain_mart.py
-python scripts/export_coldchain.py --csv-only
+# Refresh 1
+python phase4/enterprise_constellation.py --mode append --batch-id refresh1 --data-dir data/refresh1
+
+# Refresh 2
+python phase4/enterprise_constellation.py --mode append --batch-id refresh2 --data-dir data/refresh2
 ```
 
-### Step 11: Run Refresh 2 (February 2026)
-```bash
-python scripts/load_coldchain_staging.py --mode append --batch-id refresh2 --data-dir data/refresh2
-python scripts/validate_coldchain_staging.py --batch-id refresh2
-python scripts/build_coldchain_mart.py
-python scripts/export_coldchain.py --csv-only
-```
-
-### Step 12: Run via Airflow (Orchestrated)
+### Step 10: Run via Airflow (Master Orchestration)
 1. Open **`http://localhost:8081`** in your browser.
 2. Log in with **Username:** `airflow` / **Password:** `airflow`.
-3. On the **DAGs** page, find **`pharma_coldchain_pipeline`**.
-4. Click **Trigger DAG** and set the `batch` parameter:
-   * **`initial`** — baseline load (first run)
-   * **`refresh1`** — January 2026 incremental batch
-   * **`refresh2`** — February 2026 incremental batch
-5. Click **Trigger** and wait for all 6 tasks to turn **dark green** in the Grid view.
-6. Repeat for `refresh1` and `refresh2`.
+3. On the **DAGs** page, unpause **`pharma_enterprise_master`** (and any upstream mart DAGs).
+4. Click **Trigger DAG** and set the run parameters:
+  - **Mode:** `replace` (first run) or `append` (subsequent refreshes)
+  - **Batch name:** `initial`, `refresh1`, or `refresh2`
+  - **Folder:** `/opt/airflow/project/data` *(or subfolder for refresh batches)*
+5. Click **Trigger** and wait for cross-mart dependency sensors, constellation transformations, SLA/reorder checks, and observability tasks to turn **dark green** in the Grid view.
 
-### Step 13: Verify the Output
-
-**Check staging validation (0 FAIL expected):**
-```bash
-python scripts/validate_coldchain_staging.py --batch-id refresh2
-```
+### Step 11: Verify the Output
 
 **Check DuckDB table row counts:**
 ```bash
 python -c "import duckdb; con=duckdb.connect('scripts/warehouse.duckdb', read_only=True); [print(t[0], con.execute(f'SELECT COUNT(*) FROM {t[0]}').fetchone()[0]) for t in con.execute('SHOW TABLES').fetchall()]"
 ```
 
-**Expected final row counts after all refreshes:**
-
-| Table | Rows |
-|-------|------|
-| DimDate | 2,197 |
-| DimWarehouse | 6 |
-| DimTime | 1,440 |
-| DimDevice | 891 |
-| DimStorageZone | 24 |
-| DimTelemetryProfile | 16 |
-| FactIoTTelemetry | 310,697 |
-| FactHourlyThermalExposure | 310,697 |
-
-**Check exported CSVs:**
+**Check exported BI & observability artifacts:**
 ```bash
 dir bi_exports\
 ```
-Should contain 6 files: `DimTime.csv`, `DimDevice.csv`, `DimStorageZone.csv`, `DimTelemetryProfile.csv`, `FactIoTTelemetry.csv`, `FactHourlyThermalExposure.csv`.
+Verify updated warehouse tables and `bi_exports/` CSVs (`LoadMetrics.csv`, `StagingChecks.csv`, `StorageMetrics.csv`, `QueryMetricsInventory.csv`, plus constellation/mart exports) reflect the latest batch.
 
-### Step 14: Stop the Stack When Finished
+### Step 12: Stop the Stack When Finished
 From inside the `airflow/` directory:
 ```bash
 # Stop containers (keeps database data)
@@ -186,50 +148,35 @@ docker compose down -v
 
 ---
 
-## Phase 3 Scripts
+## Phase 4 Scripts & DAGs
 
-| Script | Description |
-|--------|-------------|
-| `load_coldchain_staging.py` | Loads `07_iot_streaming_data.csv` into Postgres `stg_iot` (all columns as TEXT) |
-| `validate_coldchain_staging.py` | Runs 38 data quality checks (nulls, ranges, formats, referential integrity) |
-| `build_coldchain_mart.py` | Transforms staging into DuckDB star schema (4 dims + 2 facts) in a single transaction |
-| `export_coldchain.py` | Exports DuckDB tables to CSV (`bi_exports/`) and optionally to Postgres |
-| `generate_coldchain_batches.py` | Generates refresh1 and refresh2 CSV batches using fixed random seeds |
-| `coldchain_observability.py` | Captures load metrics, storage metrics, and query benchmarks into DuckDB |
-| `q4_excursion_rate_by_zone.sql` | Benchmark query: excursion rate by zone × warehouse (~15 ms) |
-| `q5_hourly_thermal_trend.sql` | Benchmark query: hourly temperature/humidity trend (~130 ms) |
-| `q6_device_health.sql` | Benchmark query: device health summary by type (~16 ms) |
-| `setup_coldchain_dashboards.py` | Superset dashboard setup utility (optional, one-time) |
-| `pharma_coldchain_pipeline.py` | Airflow 3.x DAG with 6 tasks and parameterized batch selection |
+| Component | Description |
+|-----------|-------------|
+| `phase4/enterprise_constellation.py` | Builds/refreshes the unified Fact Constellation, SLA checks, and reorder/inventory signals |
+| `pharma_enterprise_master` | Master Airflow DAG coordinating cross-mart dependency sensors, constellation build, SLA/retry policies, and BI/observability exports |
 
-## Airflow Pipeline Flow
+## Enterprise Pipeline Flow
 
 ```
-generate_batches → load_staging → validate_staging → build_coldchain → export_bi → observability
+upstream marts (SDI / Inventory / Cold Chain) → dependency sensors → constellation transform → SLA & reorder logic → BI & observability exports
 ```
 
-## Observability
+## Observability & SLA Monitoring
 
-The pipeline captures 3 categories of operational metrics into DuckDB:
+The pipeline tracks operational health and query/load performance across staging, warehouse, and BI exports:
 
-| Table | Metrics |
-|-------|---------|
-| ColdChainLoadMetrics | Batch ID, rows loaded, duration, timestamps |
-| ColdChainStorageMetrics | Table sizes, row counts (Postgres + DuckDB) |
-| ColdChainQueryMetrics | Query runtimes (median/avg/min/max), row counts |
+| Metric Area | Coverage |
+|-------------|----------|
+| Load & Ingestion Metrics | Batch ID, source/table name, rows loaded, load duration, timestamps |
+| Data Quality & Validation | Staging checks, pass/fail status, severity (`ERROR` / `WARNING`), failed row counts |
+| Storage & Query Metrics | Table row counts, storage size (MB), query latency (`duration_ms`), execution status |
 
-## Star Schema Design
+## Fact Constellation Design
 
-**Conformed Dimensions (shared with Phase 1 & 2):**
-- `DimDate` — calendar dimension extended with Phase 3 date range
-- `DimWarehouse` — 6 warehouses (created by Phase 2)
+**Shared Conformed Dimensions:**
+- `DimDate` — shared calendar dimension across supply, demand, inventory, and telemetry
+- `DimWarehouse` — shared warehouse dimension across inventory snapshots, fulfillment, and storage zones
+- `DimMedicine` / `DimBatch` / `DimTime` — shared product, batch, and time dimensions linking domain facts without duplicating attributes
 
-**New Dimensions:**
-- `DimTime` — 1,440 rows, one per minute of day (HH:MM grain)
-- `DimDevice` — 891 IoT sensors with device type, firmware, calibration metadata
-- `DimStorageZone` — 24 storage zones with SCD Type 2 for threshold audit trail
-- `DimTelemetryProfile` — 16-row junk dimension combining 5 boolean breach/event flags
-
-**Fact Tables:**
-- `FactIoTTelemetry` — transactional grain, one row per sensor reading
-- `FactHourlyThermalExposure` — periodic aggregate, one row per hour/device/asset/zone
+**Unified Fact Constellation:**
+- Connects demand/sales, manufacturing/delivery/inventory/expiry, and cold-chain IoT/thermal exposure facts around shared conformed dimensions to support end-to-end inventory and cold-chain risk analysis[cite: 1].
