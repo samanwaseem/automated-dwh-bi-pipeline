@@ -7,7 +7,7 @@
 - Zara Asim 29262
 
 ## Video Demo
-- Phase 3, Milestone 4: *(link here)*
+- Phase 3, Milestone 4:
 
 ## How To Run
 
