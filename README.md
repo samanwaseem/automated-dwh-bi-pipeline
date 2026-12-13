@@ -1,4 +1,4 @@
-# Pharma Cold Chain DWH BI 
+# Pharma Cold Chain DWH BI — Phase 1 (Sales & Demand Intelligence)
 End-to-end automated data warehousing and BI pipeline for pharmaceutical supply chain intelligence, orchestrated with Apache Airflow.
 
 ## Group Members
@@ -6,20 +6,20 @@ End-to-end automated data warehousing and BI pipeline for pharmaceutical supply 
 - Zara Asim 29262
 
 ## Video Demo
-https://drive.google.com/drive/folders/1UyIjCLCTfldWQToPTt-oCqf0j8ERv4tm
+[https://drive.google.com/drive/folders/1UyIjCLCTfldWQToPTt-oCqf0j8ERv4tm](https://drive.google.com/drive/folders/1UyIjCLCTfldWQToPTt-oCqf0j8ERv4tm)
 
 ## How To Run
 
 ### Prerequisites
-* **Docker Desktop** installed and running (minimum 4 GB RAM and 5 GB free disk space).
-* **Python 3.10+** (used to generate the Airflow Fernet key).
-* Clone or extract this repository into a **local folder** (avoid OneDrive, Google Drive, or iCloud folders to prevent Docker file-locking issues).
+- **Docker Desktop** installed and running (minimum 4 GB RAM and 5 GB free disk space).
+- **Python 3.10+** (used to generate the Airflow Fernet key).
+- Clone or extract this repository into a **local folder** (avoid OneDrive, Google Drive, or iCloud folders to prevent Docker file-locking issues).
 
 ---
 
 ### Step 1: Clone the Repository or Download as a ZIP File and Extract to Folder
 ```bash
-git clone <https://github.com/samanwaseem/automated-dwh-bi-pipeline>
+git clone https://github.com/samanwaseem/automated-dwh-bi-pipeline
 cd automated-dwh-bi-pipeline
 ```
 
@@ -63,25 +63,25 @@ docker ps
 ```
 
 ### Step 5: Log In to Airflow
-1. Open **`http://localhost:8081`** in your browser. 
+1. Open **`http://localhost:8081`** in your browser.
 2. Log in with the default credentials:
-   * **Username:** `airflow`
-   * **Password:** `airflow`
+  - **Username:** `airflow`
+  - **Password:** `airflow`
 
 ### Step 6: Run the Initial Load
 1. On the **DAGs** page, unpause **`pharma_sdi_pipeline`**.
 2. Click **Trigger DAG** (play button) and enter these **Run Parameters**:
-   * **Mode:** `replace`
-   * **Batch name:** `initial`
-   * **Folder:** `/opt/airflow/project/data`
+  - **Mode:** `replace`
+  - **Batch name:** `initial`
+  - **Folder:** `/opt/airflow/project/data`
 3. Click **Trigger** and wait for all tasks in the **Grid** view to turn **dark green**.
 
 ### Step 7: Run Incremental Refreshes (`refresh1`, `refresh2`)
 1. Place each refresh batch's 3 CSV files in its subfolder under `data/` (or generate them via `scripts/generate_refresh_batches.py`).
 2. Click **Trigger DAG** on **`pharma_sdi_pipeline`** and set:
-   * **Mode:** `append`
-   * **Batch name:** `refresh1` *(then `refresh2` on the next run)*
-   * **Folder:** `/opt/airflow/project/data/<refresh_folder>`
+  - **Mode:** `append`
+  - **Batch name:** `refresh1` *(then `refresh2` on the next run)*
+  - **Folder:** `/opt/airflow/project/data/<refresh_folder>`
 3. Click **Trigger** and wait for all tasks to turn **dark green**.
 
 ### Step 8: Verify the Output
