@@ -5,9 +5,6 @@ Bonus Phase of the Automated DWH & BI Pipeline for Pharmaceutical Supply Chain I
 - Saman Waseem 29258
 - Zara Asim 29262
 
-## Video Demo
-- Phase 4: *(link here)*
-
 ## How To Run
 
 ### Prerequisites
