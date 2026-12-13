@@ -1,4 +1,5 @@
-# Pharma Cold Chain DWH BI — Phase 1 (Sales & Demand Intelligence)
+# Pharma Cold Chain DWH BI 
+## Phase 1 (Sales & Demand Intelligence)
 End-to-end automated data warehousing and BI pipeline for pharmaceutical supply chain intelligence, orchestrated with Apache Airflow.
 
 ## Group Members
