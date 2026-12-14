@@ -1,4 +1,4 @@
-# Phase 4: Enterprise Fact Constellation & 360° Inventory Intelligence
+# Phase 4: Enterprise Fact Constellation Data Warehouse 
 Bonus Phase of the Automated DWH & BI Pipeline for Pharmaceutical Supply Chain Intelligence
 
 ## Group Members
