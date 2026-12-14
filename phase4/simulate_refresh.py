@@ -55,7 +55,7 @@ def run_batch_refresh(
             CAST(? AS VARCHAR) AS BatchID,
             CURRENT_TIMESTAMP AS BuiltAtUTC,
             20260300 + ({offset_multiplier} * 10) + ((ROW_NUMBER() OVER (ORDER BY hash(DateKey, MedKey, WarehouseKey, {seed})) - 1) % 7) + 1 AS DateKey,
-            CAST('2026-03-' || LPAD(CAST((({offset_multiplier} * 10) + ((ROW_NUMBER() OVER (ORDER BY hash(DateKey, MedKey, WarehouseKey, {seed})) - 1) % 7) + 1) AS VARCHAR), 2, '0') AS DATE) AS FullDate,
+            CAST(DATE '2026-03-01' + CAST((({offset_multiplier} * 10) + ((ROW_NUMBER() OVER (ORDER BY hash(DateKey, MedKey, WarehouseKey, {seed})) - 1) % 7)) % 31 AS INTEGER) AS DATE) AS FullDate,
             '2026-03' AS YearMonth,
             MedKey,
             InternalSKU,
