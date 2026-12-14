@@ -8,7 +8,8 @@ Note: Airflow DAGs live in airflow/dags/ not in the root dags folder
 - Zara Asim 29262
 
 ## Video Demo
-[https://drive.google.com/drive/folders/1UyIjCLCTfldWQToPTt-oCqf0j8ERv4tm](https://drive.google.com/drive/folders/1UyIjCLCTfldWQToPTt-oCqf0j8ERv4tm)
+- [https://drive.google.com/drive/folders/1UyIjCLCTfldWQToPTt-oCqf0j8ERv4tm](https://drive.google.com/drive/folders/1UyIjCLCTfldWQToPTt-oCqf0j8ERv4tm)
+- https://drive.google.com/file/d/1ItU7fZNaG-46s20mUETXrmFMtYm_nk5d/view?usp=sharing
 
 ## How To Run
 
