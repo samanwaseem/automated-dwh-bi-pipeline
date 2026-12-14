@@ -1,6 +1,7 @@
 # Pharma Cold Chain DWH BI 
 ## Phase 1 (Sales & Demand Intelligence)
 End-to-end automated data warehousing and BI pipeline for pharmaceutical supply chain intelligence, orchestrated with Apache Airflow.
+Note: Airflow DAGs live in airflow/dags/ not in the root dags folder
 
 ## Group Members
 - Saman Waseem 29258
